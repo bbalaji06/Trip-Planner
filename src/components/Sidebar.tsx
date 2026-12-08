@@ -1,29 +1,23 @@
 "use client";
 
-import { Bookmark, Compass, Plane, Send } from "lucide-react";
+import { Compass, Plane, Send } from "lucide-react";
 
-export type NavSection = "plan" | "saved";
+export type NavSection = "plan";
 
 interface SidebarProps {
   activeSection: NavSection;
-  savedCount: number;
   onSelectSection: (section: NavSection) => void;
 }
 
 export default function Sidebar({
   activeSection,
-  savedCount,
   onSelectSection,
 }: SidebarProps) {
   const navItems: {
     id: NavSection;
     label: string;
     icon: typeof Compass;
-    badge?: number;
-  }[] = [
-    { id: "plan", label: "Plan Trip", icon: Compass },
-    { id: "saved", label: "Saved Trips", icon: Bookmark, badge: savedCount },
-  ];
+  }[] = [{ id: "plan", label: "Plan Trip", icon: Compass }];
 
   return (
     <aside className="flex w-full flex-col justify-between rounded-3xl border border-white/80 bg-white/95 p-4 shadow-sm backdrop-blur-sm lg:w-60 lg:shrink-0">
@@ -67,17 +61,6 @@ export default function Sidebar({
                   />
                   {item.label}
                 </span>
-                {typeof item.badge === "number" && item.badge > 0 && (
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
-                      active
-                        ? "bg-blue-600 text-white"
-                        : "bg-slate-100 text-slate-600"
-                    }`}
-                  >
-                    {item.badge}
-                  </span>
-                )}
               </button>
             );
           })}

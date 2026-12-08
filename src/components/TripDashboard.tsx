@@ -10,7 +10,6 @@ import {
   Clock,
   Compass,
   ExternalLink,
-  Heart,
   Lightbulb,
   Map as MapIcon,
   MapPin,
@@ -24,8 +23,6 @@ import TripMap, { type MapMarkerItem } from "./TripMap";
 
 interface TripDashboardProps {
   trip: TripPlan;
-  isSaved: boolean;
-  onToggleSave: (trip: TripPlan) => void;
   onUpdateBudget: (newBudget: number) => void;
 }
 
@@ -45,8 +42,6 @@ function formatMoney(amount: number, currency: string): string {
 
 export default function TripDashboard({
   trip,
-  isSaved,
-  onToggleSave,
   onUpdateBudget,
 }: TripDashboardProps) {
   const [activeTab, setActiveTab] = useState<ActiveTab>("overview");
@@ -211,20 +206,6 @@ export default function TripDashboard({
                     <span className="rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-blue-700 shadow-2xs">
                       {trip.country || "Destination"}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => onToggleSave(trip)}
-                      aria-label={isSaved ? "Remove from saved trips" : "Save trip"}
-                      className={`flex h-8 w-8 items-center justify-center rounded-full shadow-sm transition ${
-                        isSaved
-                          ? "bg-rose-500 text-white"
-                          : "bg-white/95 text-slate-600 hover:text-rose-500"
-                      }`}
-                    >
-                      <Heart
-                        className={`h-4 w-4 ${isSaved ? "fill-current" : ""}`}
-                      />
-                    </button>
                   </div>
                   <div>
                     <p className="text-xs font-medium text-slate-600">

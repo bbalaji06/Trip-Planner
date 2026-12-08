@@ -169,7 +169,7 @@ export default function TripPlannerForm({
             Plan your next journey
           </h2>
           <p className="mt-1 text-sm text-stone-500">
-            Choose India or International, set your budget in ₹, and let Gemini
+            Choose India or International, set your budget in ₹, and we&apos;ll
             craft your route.
           </p>
         </div>
@@ -415,7 +415,7 @@ export default function TripPlannerForm({
           {isLoading ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
-              Generating your itinerary with Gemini...
+              Planning your trip...
             </>
           ) : (
             <>
