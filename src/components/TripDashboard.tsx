@@ -188,13 +188,6 @@ export default function TripDashboard({
                     <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
                       {trip.destination}
                     </h2>
-                    {trip.tripScope && (
-                      <span className="rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700">
-                        {trip.tripScope === "domestic"
-                          ? "India"
-                          : "International"}
-                      </span>
-                    )}
                   </div>
                   <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
                     {trip.overview}

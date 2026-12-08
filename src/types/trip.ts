@@ -1,9 +1,7 @@
 export type BudgetTier = "budget" | "moderate" | "luxury";
-export type TripScope = "domestic" | "international";
 
 export interface TripRequestInput {
   destination: string;
-  tripScope: TripScope;
   days: number;
   budgetAmount: number;
   currency: string;
@@ -72,7 +70,6 @@ export interface TripPlan {
   createdAt: string;
   destination: string;
   country: string;
-  tripScope?: TripScope;
   days: number;
   travelers: number;
   currency: string;

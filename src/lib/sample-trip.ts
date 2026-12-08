@@ -5,7 +5,6 @@ export const SAMPLE_JAIPUR_TRIP: TripPlan = {
   createdAt: "2026-12-01T10:00:00.000Z",
   destination: "Jaipur",
   country: "India",
-  tripScope: "domestic",
   days: 3,
   travelers: 2,
   currency: "INR",

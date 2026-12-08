@@ -78,7 +78,7 @@ export default function Sidebar({
           your next adventure!
         </p>
         <p className="mt-1 text-xs text-slate-500">
-          National &amp; international trips priced in ₹.
+          Any destination, priced in ₹ by default.
         </p>
       </div>
     </aside>

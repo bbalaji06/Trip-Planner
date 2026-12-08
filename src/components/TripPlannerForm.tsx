@@ -4,14 +4,13 @@ import { useState } from "react";
 import {
   Calendar,
   Compass,
-  Globe,
   IndianRupee,
   Loader2,
   MapPin,
   Sparkles,
   Users,
 } from "lucide-react";
-import type { BudgetTier, TripRequestInput, TripScope } from "@/types/trip";
+import type { BudgetTier, TripRequestInput } from "@/types/trip";
 
 interface TripPlannerFormProps {
   onGenerate: (input: TripRequestInput) => Promise<void>;
@@ -19,21 +18,12 @@ interface TripPlannerFormProps {
   isLoading: boolean;
 }
 
-const DOMESTIC_DESTINATIONS = [
-  "Jaipur, Rajasthan",
-  "Goa",
-  "Manali, Himachal Pradesh",
-  "Udaipur, Rajasthan",
-  "Munnar & Alleppey, Kerala",
-  "Varanasi, Uttar Pradesh",
-];
-
-const INTERNATIONAL_DESTINATIONS = [
+const QUICK_DESTINATIONS = [
+  "Jaipur, India",
+  "Goa, India",
+  "Manali, India",
   "Bali, Indonesia",
-  "Bangkok & Phuket, Thailand",
   "Dubai, UAE",
-  "Singapore",
-  "Vietnam (Hanoi & Ha Long)",
   "Tokyo, Japan",
 ];
 
@@ -52,42 +42,32 @@ const BUDGET_TIERS: {
   id: BudgetTier;
   label: string;
   desc: string;
-  domesticPerDayInr: number;
-  internationalPerDayInr: number;
+  perDayInr: number;
 }[] = [
   {
     id: "budget",
     label: "Budget",
     desc: "Hostels, street food, public transit",
-    domesticPerDayInr: 2500,
-    internationalPerDayInr: 7000,
+    perDayInr: 2500,
   },
   {
     id: "moderate",
     label: "Moderate",
     desc: "3-4 star stays & local dining",
-    domesticPerDayInr: 6000,
-    internationalPerDayInr: 15000,
+    perDayInr: 6000,
   },
   {
     id: "luxury",
     label: "Luxury",
     desc: "5-star resorts & fine dining",
-    domesticPerDayInr: 15000,
-    internationalPerDayInr: 35000,
+    perDayInr: 15000,
   },
 ];
 
-function getSuggestedBudgetInr(
-  tier: BudgetTier,
-  scope: TripScope,
-  days: number
-): number {
+function getSuggestedBudgetInr(tier: BudgetTier, days: number): number {
   const info = BUDGET_TIERS.find((t) => t.id === tier);
   if (!info) return 24000;
-  const perDay =
-    scope === "domestic" ? info.domesticPerDayInr : info.internationalPerDayInr;
-  return perDay * days;
+  return info.perDayInr * days;
 }
 
 export default function TripPlannerForm({
@@ -95,7 +75,6 @@ export default function TripPlannerForm({
   onLoadSample,
   isLoading,
 }: TripPlannerFormProps) {
-  const [tripScope, setTripScope] = useState<TripScope>("domestic");
   const [destination, setDestination] = useState("");
   const [days, setDays] = useState(4);
   const [travelers, setTravelers] = useState(2);
@@ -107,18 +86,10 @@ export default function TripPlannerForm({
     "Food & Street Eats",
   ]);
 
-  const handleScopeChange = (nextScope: TripScope) => {
-    setTripScope(nextScope);
-    setDestination("");
-    if (currency === "INR") {
-      setBudgetAmount(getSuggestedBudgetInr(budgetTier, nextScope, days));
-    }
-  };
-
   const handleTierChange = (tier: BudgetTier) => {
     setBudgetTier(tier);
     if (currency === "INR") {
-      setBudgetAmount(getSuggestedBudgetInr(tier, tripScope, days));
+      setBudgetAmount(getSuggestedBudgetInr(tier, days));
     }
   };
 
@@ -126,7 +97,7 @@ export default function TripPlannerForm({
     const clamped = Math.min(Math.max(nextDays, 1), 14);
     setDays(clamped);
     if (currency === "INR") {
-      setBudgetAmount(getSuggestedBudgetInr(budgetTier, tripScope, clamped));
+      setBudgetAmount(getSuggestedBudgetInr(budgetTier, clamped));
     }
   };
 
@@ -143,7 +114,6 @@ export default function TripPlannerForm({
     if (!destination.trim() || isLoading) return;
     await onGenerate({
       destination: destination.trim(),
-      tripScope,
       days,
       budgetAmount,
       currency,
@@ -152,11 +122,6 @@ export default function TripPlannerForm({
       interests,
     });
   };
-
-  const quickDestinations =
-    tripScope === "domestic"
-      ? DOMESTIC_DESTINATIONS
-      : INTERNATIONAL_DESTINATIONS;
 
   return (
     <form
@@ -169,8 +134,8 @@ export default function TripPlannerForm({
             Plan your next journey
           </h2>
           <p className="mt-1 text-sm text-stone-500">
-            Choose India or International, set your budget in ₹, and we&apos;ll
-            craft your route.
+            Enter any destination, set your budget in ₹, and we&apos;ll craft
+            your route.
           </p>
         </div>
         <button
@@ -182,39 +147,6 @@ export default function TripPlannerForm({
           <Compass className="h-3.5 w-3.5" />
           Try Sample Trip (Jaipur)
         </button>
-      </div>
-
-      {/* Trip Scope: Domestic (India) vs International */}
-      <div className="mb-6">
-        <span className="mb-2 block text-sm font-semibold text-stone-800">
-          Trip Type
-        </span>
-        <div className="grid grid-cols-2 gap-3">
-          <button
-            type="button"
-            onClick={() => handleScopeChange("domestic")}
-            className={`flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-sm font-semibold transition ${
-              tripScope === "domestic"
-                ? "border-teal-700 bg-teal-700 text-white shadow-xs"
-                : "border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100"
-            }`}
-          >
-            <MapPin className="h-4 w-4" />
-            National (India)
-          </button>
-          <button
-            type="button"
-            onClick={() => handleScopeChange("international")}
-            className={`flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-sm font-semibold transition ${
-              tripScope === "international"
-                ? "border-teal-700 bg-teal-700 text-white shadow-xs"
-                : "border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100"
-            }`}
-          >
-            <Globe className="h-4 w-4" />
-            International
-          </button>
-        </div>
       </div>
 
       {/* Destination */}
@@ -233,16 +165,12 @@ export default function TripPlannerForm({
             required
             value={destination}
             onChange={(e) => setDestination(e.target.value)}
-            placeholder={
-              tripScope === "domestic"
-                ? "e.g., Jaipur, Goa, Manali, Udaipur, Rishikesh..."
-                : "e.g., Bali, Dubai, Thailand, Singapore, Paris..."
-            }
+            placeholder="e.g., Jaipur, Goa, Bali, Tokyo, Chicago..."
             className="w-full rounded-xl border border-stone-300 bg-stone-50/50 py-3 pl-10 pr-4 text-sm text-stone-900 placeholder-stone-400 outline-none transition focus:border-teal-600 focus:bg-white focus:ring-2 focus:ring-teal-600/15"
           />
         </div>
         <div className="flex flex-wrap gap-2">
-          {quickDestinations.map((place) => (
+          {QUICK_DESTINATIONS.map((place) => (
             <button
               key={place}
               type="button"
@@ -345,10 +273,6 @@ export default function TripPlannerForm({
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {BUDGET_TIERS.map((tier) => {
             const active = budgetTier === tier.id;
-            const perDay =
-              tripScope === "domestic"
-                ? tier.domesticPerDayInr
-                : tier.internationalPerDayInr;
             return (
               <button
                 key={tier.id}
@@ -369,7 +293,7 @@ export default function TripPlannerForm({
                     {tier.label}
                   </span>
                   <span className="text-xs font-medium text-stone-500">
-                    ~₹{perDay.toLocaleString("en-IN")}/day
+                    ~₹{tier.perDayInr.toLocaleString("en-IN")}/day
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-stone-500">{tier.desc}</p>

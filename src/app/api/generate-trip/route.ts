@@ -183,8 +183,6 @@ export async function POST(request: NextRequest) {
 
     const body = (await request.json()) as Partial<TripRequestInput>;
     const destination = body.destination?.trim();
-    const tripScope =
-      body.tripScope === "international" ? "international" : "domestic";
     const days = Math.min(Math.max(Number(body.days) || 3, 1), 14);
     const budgetAmount = Math.max(Number(body.budgetAmount) || 18000, 1000);
     const currency = body.currency?.trim() || "INR";
@@ -201,19 +199,13 @@ export async function POST(request: NextRequest) {
 
     const ai = new GoogleGenAI({ apiKey });
 
-    const scopeContext =
-      tripScope === "domestic"
-        ? "This is a DOMESTIC trip within India for Indian travelers. Tailor entry fees, food prices, and local transit tips (metro, auto-rickshaw, Ola/Uber, trains, UPI) to India."
-        : "This is an INTERNATIONAL trip for Indian travelers. Convert and express ALL costs in the requested currency (default INR / ₹), and include practical tips relevant to Indian travelers (e.g. visa-on-arrival/e-visa note, forex/card tips, local transit).";
-
     const prompt = `Create a complete, realistic, well-paced travel plan for:
-- Trip Type: ${tripScope === "domestic" ? "Domestic (India)" : "International"}
 - Destination: ${destination}
 - Duration: ${days} days
 - Total Budget: ${budgetAmount} ${currency} for ${travelers} traveler(s) (${budgetTier} style)
 - Interests: ${interests.length > 0 ? interests.join(", ") : "Culture, Food, Sightseeing, Local Gems"}
 
-${scopeContext}
+Express ALL costs in ${currency} (default Indian Rupees / ₹) and include practical local transit, payment, and travel tips tailored to ${destination}.
 
 Requirements:
 1. All costs in budgetBreakdown, placesToVisit, restaurants, and itinerary activities MUST be in ${currency} (Indian Rupees if INR) and realistic for the ${budgetTier} tier and total budget of ${budgetAmount} ${currency}.
@@ -250,7 +242,6 @@ Requirements:
       createdAt: new Date().toISOString(),
       destination: parsed.destination || destination,
       country: parsed.country || "",
-      tripScope,
       days,
       travelers,
       currency,
